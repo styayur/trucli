@@ -309,9 +309,9 @@
   },
   {
     "name": "serde_json",
-    "version": "1.0.154",
+    "version": "1.0.157",
     "license": "MIT OR Apache-2.0",
-    "source": "https://crates.io/crates/serde_json/1.0.154",
+    "source": "https://crates.io/crates/serde_json/1.0.157",
     "repository": "https://github.com/serde-rs/json"
   },
   {
