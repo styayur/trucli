@@ -44,4 +44,4 @@ Platform-specific, real-device, signing, paid-provider and Windows-native tests 
 
 - Do not force-push, bypass rulesets, overwrite existing releases/tags/signatures or delete audit evidence.
 - Major dependency and public-contract changes require compatibility evidence and an explicit maintainer decision.
-- Use the portfolio evidence gate for PR risk classification and exact-head verification.
+- Use native GitHub rules and CI to verify the current PR head.
