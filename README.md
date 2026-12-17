@@ -1,27 +1,11 @@
 # Trucli
 
-Trucli is an experimental Windows CLI that coordinates the official aTrust client
-with Mihomo-based campus traffic routing.
+Generate a separate Mihomo configuration that routes campus domains and networks directly. Sign in through the official aTrust client first. Trucli can then start a local listener and conditionally restore your Windows proxy on stop.
 
 **v0.1.0-alpha.1 · Windows 10/11 x86-64 · Experimental / Alpha**
 
 [简体中文](README_zh-CN.md) · [Releases](https://github.com/styayur/trucli/releases)
 · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
-
-## What works
-
-- Initialize user-owned state under `%LOCALAPPDATA%\Trucli`.
-- Validate editable, institution-independent profiles with exact domains, domain
-  suffixes, IPv4/IPv6 CIDRs, detection hints and optional DNS expectations.
-- Prepend campus `DIRECT` rules to a separate copy of an existing Mihomo YAML.
-  Preserve other fields and rule ordering. Resolve provider paths against the
-  original directory and snapshot their inputs/caches into Trucli-owned storage. Comments and formatting are not retained.
-- Run `mihomo -t -d <Trucli engine directory> -f <config>` when the trusted
-  executable is available; clearly report structural-only validation otherwise.
-- Gather read-only Windows process, installed-component, adapter, route, DNS,
-  gateway, metric, proxy and runtime evidence. Export an allowlisted JSON summary.
-- Explicitly start/stop a loopback Mihomo listener with conditional system proxy
-  restoration and child identity checks.
 
 **Limitations:** no TUN, aTrust login automation, reachability/authentication
 verification, subscriptions UI or background watchdog. Only applications that
@@ -170,19 +154,6 @@ runner's real proxy or routes. Native evidence and proxy reads are exercised by
 local smoke checks; real system-proxy mutation and a campus session remain manual
 verification work. [CI](https://github.com/styayur/trucli/actions/workflows/ci.yml)
 and release workflows provide the actual check results.
-
-## Releases and next steps
-
-The tag workflow reruns checks, builds Windows x86-64, and publishes
-`trucli-windows-x86_64.zip` with `SHA256SUMS.txt` as a prerelease. The archive
-contains the unsigned executable, usage, license, dependency inventory and license
-texts. Source for the matching tag is available from GitHub's source archives.
-No aTrust or Mihomo executable is bundled. Compare the downloaded archive's
-`Get-FileHash -Algorithm SHA256` result with the checksum file from that release.
-
-Future work depends on field evidence: institution-specific opt-in compatibility
-reports, broader DNS diagnostics and stronger crash recovery. TUN would require
-separate privileged lifecycle design and testing; it has no compatibility claim.
 
 ## License and provenance
 

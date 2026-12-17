@@ -1,24 +1,11 @@
 # Trucli
 
-Trucli 是实验性的 Windows 命令行工具，用于协调官方 aTrust 客户端与
-Mihomo 校园资源分流规则。
+根据学校提供的域名和网段生成独立的 Mihomo 直连配置。先用官方 aTrust 客户端登录，再用 Trucli 启动本地监听，停止时按条件恢复 Windows 代理。
 
 **v0.1.0-alpha.1 · Windows 10/11 x86-64 · Experimental / Alpha**
 
 [English（规范文档）](README.md) · [发布页](https://github.com/styayur/trucli/releases)
 · [安全说明](SECURITY.md)
-
-## 已实现与限制
-
-- 在 `%LOCALAPPDATA%\Trucli` 初始化用户目录及可编辑配置模板。
-- 校验学校无关的配置：域名、域名后缀、IPv4/IPv6 CIDR、检测提示、可选 DNS 预期。
-- 从用户已有 Mihomo YAML 生成独立文件，把校园 `DIRECT` 规则放在原规则之前；
-  保留其他配置语义及原规则顺序，基于原文件目录解析 provider 路径，并将输入和缓存快照复制到 Trucli 目录。
-  不保留注释和排版，不覆盖原文件。
-- 找到用户信任的 Mihomo 后运行 `-t` 校验；缺少引擎时明确标为仅结构校验。
-- 只读采集 Windows 进程、安装记录、网卡、IPv4/IPv6 路由、DNS、网关、接口跃点、
-  系统代理和运行状态证据，可导出经过白名单处理的摘要。
-- 显式启动回环监听及当前用户系统代理，停止时有条件恢复原状态，并校验子进程身份。
 
 不支持 TUN、自动登录 aTrust、验证身份认证、资源连通性探测、订阅界面或后台监护。
 只影响遵循当前用户 Windows 系统代理的应用。发现进程或生成 `DIRECT` 规则并不代表
@@ -103,7 +90,7 @@ Trucli 应用的状态完全一致或已经恢复时处理恢复，并在同一�
 没有自动崩溃监护，也不保证完整网络回滚。在进程创建与身份记录之间发生硬崩溃可能
 留下挂起进程，需本地核验，不应按进程名批量终止。损坏的状态应保留排查。
 
-## 构建、发布与后续工作
+## 构建与验证
 
 需要 Rust stable、MSVC C++ 工具和 Windows SDK。打包另需 Python 3.11+。
 
@@ -122,12 +109,6 @@ python scripts/package.py
 初始化及模拟代理恢复。CI 不修改真实代理或路由。本地只读烟雾测试检查原生诊断和代理读取；
 真实代理修改及校园会话仍待手动验证。[CI 实际结果](https://github.com/styayur/trucli/actions/workflows/ci.yml)
 可在 Actions 查看。
-
-标签工作流重新检查、构建并以预发布形式发布 `trucli-windows-x86_64.zip` 和
-`SHA256SUMS.txt`。压缩包包含未签名程序、简明用法、许可证、依赖清单和依赖许可文本；
-对应标签源码可从 GitHub 下载。不包含 aTrust 或 Mihomo 二进制。
-后续根据授权场景实测证据完善兼容说明、DNS 诊断和崩溃恢复。
-TUN 需要独立的特权生命周期设计与测试，目前没有兼容性承诺。
 
 ## 许可与来源
 
