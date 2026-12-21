@@ -1,0 +1,37 @@
+name: CodeQL
+on:
+  push:
+    branches: [main, 'feat/**', 'fix/**']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  analyze:
+    name: CodeQL (JavaScript/TypeScript)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          category: '/language:javascript-typescript'
+          upload: false
+          output: codeql-results
+      - name: Require zero CodeQL findings
+        run: |
+          python -c "import json,pathlib; files=list(pathlib.Path('codeql-results').glob('*.sarif')); assert files, 'Missing SARIF evidence'; results=[result for file in files for run in json.loads(file.read_text())['runs'] for result in run.get('results',[])]; assert not results, 'CodeQL findings require review'"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: codeql-javascript-typescript
+          path: codeql-results/
+          if-no-files-found: error
+          retention-days: 14

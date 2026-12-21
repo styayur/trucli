@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "campusDomains": ["whut.edu.cn"],
+  "administrationSchemes": ["ssh:", "rdp:", "sftp:"],
+  "official": {
+    "webvpn": "https://webvpn.whut.edu.cn/",
+    "carsi": "https://carsi.whut.edu.cn/",
+    "atrust": "https://vpn.whut.edu.cn/",
+    "help": "https://nic.whut.edu.cn/jszc/202312/P020231227586319230495.pdf"
+  },
+  "sourceUrl": "https://nic.whut.edu.cn/service_guides/network/202609/t20260904_1415666.html"
+}
