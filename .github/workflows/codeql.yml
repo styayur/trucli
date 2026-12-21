@@ -23,3 +23,15 @@ jobs:
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: '/language:javascript-typescript'
+          upload: false
+          output: codeql-results
+      - name: Require zero CodeQL findings
+        run: |
+          python -c "import json,pathlib; files=list(pathlib.Path('codeql-results').glob('*.sarif')); assert files, 'Missing SARIF evidence'; results=[result for file in files for run in json.loads(file.read_text())['runs'] for result in run.get('results',[])]; assert not results, 'CodeQL findings require review'"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: codeql-javascript-typescript
+          path: codeql-results/
+          if-no-files-found: error
+          retention-days: 14

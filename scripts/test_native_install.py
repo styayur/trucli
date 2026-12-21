@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix="trucli-install-") as folder:
         assert manifest["allowed_origins"] == ["chrome-extension://" + "a" * 32 + "/"]
         for key in KEYS:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as handle:
-                assert winreg.QueryValue(handle, None) == str(directory / "cn.edu.whut.trucli.json")
+                assert Path(winreg.QueryValue(handle, None)).samefile(directory / "cn.edu.whut.trucli.json")
     finally:
         subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(directory / "uninstall-native.ps1")], check=True)
     for key in KEYS:
