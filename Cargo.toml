@@ -1,10 +1,10 @@
 [package]
 name = "trucli"
-version = "0.1.0-alpha.1"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.89"
 license = "AGPL-3.0-only"
-description = "Experimental Windows aTrust and Mihomo campus routing coordinator"
+description = "Campus Access Coordinator native host and legacy Windows CLI"
 repository = "https://github.com/styayur/trucli"
 readme = "README.md"
 

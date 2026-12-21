@@ -1,0 +1,29 @@
+{
+  "name": "trucli-gateway",
+  "version": "0.2.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build -b chrome",
+    "zip": "wxt zip -b chrome",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint extension wxt.config.ts vitest.config.ts playwright.config.ts scripts/frontend-licenses.mjs",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "license-audit": "node scripts/frontend-licenses.mjs"
+  },
+  "dependencies": { "preact": "10.29.8", "ajv": "8.20.0" },
+  "devDependencies": {
+    "wxt": "0.21.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "@eslint/js": "10.0.1",
+    "typescript-eslint": "8.76.0"
+  }
+}

@@ -1,4 +1,4 @@
-"""Assemble release assets and dependency notices without external Python packages."""
+"""Assemble Gateway assets with version checks, complete notices and checksums."""
 import hashlib
 import json
 from pathlib import Path
@@ -24,51 +24,72 @@ def inventory(data):
     ], key=lambda p: (p["name"], p["version"]))
 
 
+def archive(stage, destination):
+    with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, strict_timestamps=False) as output:
+        for file in sorted(stage.rglob("*")):
+            if file.is_file():
+                output.write(file, file.relative_to(stage))
+
+
 def main():
     data = metadata()
     inv = json.dumps(inventory(data), indent=2, ensure_ascii=False) + "\n"
     if "--inventory" in sys.argv:
         (ROOT / "DEPENDENCIES.json").write_text(inv, encoding="utf-8", newline="\n")
         return
+    assert (ROOT / "DEPENDENCIES.json").read_text(encoding="utf-8") == inv, "Regenerate DEPENDENCIES.json"
     if "--check-inventory" in sys.argv:
-        assert (ROOT / "DEPENDENCIES.json").read_text(encoding="utf-8") == inv, "Regenerate DEPENDENCIES.json"
         return
-    exe = ROOT / "target/x86_64-pc-windows-msvc/release/trucli.exe"
-    assert exe.is_file(), "Build the Windows target first"
-    version = subprocess.check_output([str(exe), "--version"], text=True).strip()
-    assert version == f"trucli {VERSION}", version
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / ".output/chrome-mv3/manifest.json").read_text(encoding="utf-8"))
+    assert package["version"] == VERSION == manifest["version"], "Version mismatch"
+    assert manifest["manifest_version"] == 3
+    assert set(manifest["permissions"]) == {"activeTab", "contextMenus", "storage"}
+    assert set(manifest["optional_permissions"]) == {"clipboardWrite", "nativeMessaging"}
+    assert not manifest.get("host_permissions") and not manifest.get("content_scripts")
+    exe = ROOT / "target/x86_64-pc-windows-msvc/release/trucli-native.exe"
+    assert subprocess.check_output([str(exe), "--version"], text=True).strip() == f"trucli-native {VERSION}"
     out = ROOT / "dist"
-    out.mkdir(exist_ok=True)
-    stage = out / "trucli-windows-x86_64"
-    stage.mkdir(exist_ok=False)
-    shutil.copy2(exe, stage / "trucli.exe")
-    for name in ["LICENSE", "THIRD_PARTY_NOTICES.md", "DEPENDENCIES.json", "README.md", "README_zh-CN.md", "CHANGELOG.md", "USAGE.txt"]:
-        shutil.copy2(ROOT / name, stage / name)
+    assert (out / "FRONTEND_DEPENDENCIES.json").is_file(), "Run pnpm run license-audit first"
+    extension = out / f"trucli-v{VERSION}-chromium"
+    native = out / f"trucli-v{VERSION}-windows-x64-native"
+    assert not extension.exists() and not native.exists(), "Preserve existing package evidence; use a fresh output directory"
+    shutil.copytree(ROOT / ".output/chrome-mv3", extension)
+    native.mkdir()
+    shutil.copy2(exe, native / exe.name)
+    for name in ["install-native.ps1", "uninstall-native.ps1"]:
+        shutil.copy2(ROOT / "scripts" / name, native / name)
+    for stage in [extension, native]:
+        for name in ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "README_zh-CN.md", "CHANGELOG.md", "SECURITY.md"]:
+            shutil.copy2(ROOT / name, stage / name)
+        shutil.copytree(ROOT / "docs", stage / "docs")
+        shutil.copytree(ROOT / "schemas", stage / "schemas")
+    shutil.copy2(out / "FRONTEND_DEPENDENCIES.json", extension / "FRONTEND_DEPENDENCIES.json")
+    shutil.copytree(out / "frontend-licenses", extension / "dependency-licenses")
+    shutil.copytree(ROOT / "extension/catalog", extension / "catalog")
+    shutil.copy2(ROOT / "DEPENDENCIES.json", native / "DEPENDENCIES.json")
     for p in data["packages"]:
         if p["name"] == "trucli":
             continue
         crate = Path(p["manifest_path"]).parent
-        found = []
-        for file in crate.rglob("*"):
-            if file.is_file() and any(term in file.name.lower() for term in ("license", "copying", "notice")):
-                found.append(file)
-        assert found, f'No license texts found for {p["name"]}'
+        found = [file for file in crate.rglob("*") if file.is_file() and any(term in file.name.lower() for term in ("license", "copying", "notice"))]
+        assert found, f'No license texts for {p["name"]}'
         for file in found:
-            dest = stage / "dependency-licenses" / f'{p["name"]}-{p["version"]}' / file.relative_to(crate)
+            dest = native / "dependency-licenses" / f'{p["name"]}-{p["version"]}' / file.relative_to(crate)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(file, dest)
-    archive = out / "trucli-windows-x86_64.zip"
-    with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
-        for file in sorted(stage.rglob("*")):
-            if file.is_file():
-                z.write(file, file.relative_to(stage))
-    checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
-    (out / "SHA256SUMS.txt").write_text(f"{checksum}  {archive.name}\n", encoding="ascii", newline="\n")
+    assets = []
+    for stage in [extension, native]:
+        destination = out / f"{stage.name}.zip"
+        archive(stage, destination)
+        assets.append(destination)
+    checksums = "".join(f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n" for asset in assets)
+    (out / "SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    section = changelog.split(f"## [{VERSION}]", 1)[1].split("\n## [", 1)[0]
-    notes = f"# Trucli v{VERSION}\n\n" + section.split("\n", 1)[1].strip() + "\n\nUnsigned experimental Windows x86-64 build. Verify SHA256SUMS.txt before use.\n"
+    section = changelog.split(f"## [{VERSION}]", 1)[1].split("\n## [", 1)[0].split("\n", 1)[1].strip()
+    notes = f"# Trucli v{VERSION} — Gateway\n\n{section}\n\n" + "## Install\n\nVerify SHA256SUMS.txt. Extract the Chromium ZIP and load unpacked in Chrome/Edge developer mode. Optional Windows x64 host: extract its ZIP, configure exact extension IDs and a trusted wutnet script with install-native.ps1. See the included docs/INSTALL.md and docs/PRIVACY.md. No administrator rights, store submission, signing or automatic updates. Historical releases/tags remain unchanged.\n\n## Verification limits\n\nAutomated tests use synthetic resources and do not prove school authentication. Real campus access, WebVPN login, CARSI authorization, native browser menus, toolbar activeTab grants and live Chrome/Edge host pairing are not_executed. See docs/MANUAL_ACCEPTANCE.md.\n\n## SHA-256\n\n```text\n" + checksums + "```\n"
     (out / "release-notes.md").write_text(notes, encoding="utf-8", newline="\n")
-    print(f"{archive.name}: {checksum}")
+    print(checksums, end="")
 
 
 if __name__ == "__main__":

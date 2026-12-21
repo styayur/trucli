@@ -1,120 +1,72 @@
-# Trucli
+# Trucli — Gateway
 
-根据学校提供的域名和网段生成独立的 Mihomo 直连配置。先用官方 aTrust 客户端登录，再用 Trucli 启动本地监听，停止时按条件恢复 Windows 代理。
+**v0.2.0 · Campus Access Coordinator · Chromium / Chrome / Edge**
 
-**v0.1.0-alpha.1 · Windows 10/11 x86-64 · Experimental / Alpha**
+极简校园资源访问助手：识别页面、建议官方访问方式，由用户主动确认。访问建议不等于认证成功或已验证可达。
 
-[English（规范文档）](README.md) · [发布页](https://github.com/styayur/trucli/releases)
-· [安全说明](SECURITY.md)
+[English](README.md) · [发行历史](https://github.com/styayur/trucli/releases) · [架构](docs/ARCHITECTURE.md) · [更新记录](CHANGELOG.md)
 
-不支持 TUN、自动登录 aTrust、验证身份认证、资源连通性探测、订阅界面或后台监护。
-只影响遵循当前用户 Windows 系统代理的应用。发现进程或生成 `DIRECT` 规则并不代表
-VPN 已连接。尚未验证真实校园/aTrust 环境兼容性。发布的可执行文件未签名。
+## 安装与开始
 
-## 快速开始
+从 v0.2.0 GitHub 预发行下载 `trucli-v0.2.0-chromium.zip` 和 `SHA256SUMS.txt`，使用 `Get-FileHash -Algorithm SHA256` 核对 ZIP 后解压到固定目录。在 `chrome://extensions` 或 `edge://extensions` 开启开发者模式，选择“加载已解压的扩展”，选中包含 `manifest.json` 的目录。固定插件，在资源页面打开弹窗。未提交浏览器商店，不提供自动更新。
 
-通过学校授权渠道安装官方 aTrust 并在官方客户端完成认证。
-从 [MetaCubeX 官方发布页](https://github.com/MetaCubeX/mihomo/releases) 自行获取并核验
-Windows Mihomo 代理引擎；代理引擎源码位于 [`Meta` 分支](https://github.com/MetaCubeX/mihomo/tree/Meta)。
-准备自己的有效 Mihomo 配置。Trucli 不下载或打包这两个客户端。
+[安装与卸载](docs/INSTALL.md)说明可选 Windows 组件和源码构建。[旧 CLI](docs/LEGACY_zh-CN.md)保留源码及历史命令，不再是主要入口，也不在 Native Host 包中。旧标签和资产不变。
 
-下载 [alpha 预发布包](https://github.com/styayur/trucli/releases/tag/v0.1.0-alpha.1)，
-使用 `Get-FileHash -Algorithm SHA256` 与同次发布的 `SHA256SUMS.txt` 核对后解压：
+## 功能
 
-```powershell
-.\trucli.exe --version
-.\trucli.exe init
-notepad "$env:LOCALAPPDATA\Trucli\profiles\example.yaml"
-.\trucli.exe profile list
-.\trucli.exe profile validate example
-.\trucli.exe status --profile example
-.\trucli.exe doctor --profile example --config .\mihomo.yaml
-.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' config build --profile example --input .\mihomo.yaml
-# 将以下占位符替换为 build 实际输出的文件路径：
-.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' config validate --config '<generated.yaml>'
-.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' start --mode system-proxy --config '<generated.yaml>'
-.\trucli.exe stop
-```
+- 精确主机及点分子域名边界匹配学校官方学术资源目录。
+- 只有明确的校园网在线证据才建议直连；未知位置不推断为校外。
+- 打开官方 CARSI 快捷入口；没有学校快捷入口的平台打开学校门户。未知平台不会被宣称支持 CARSI。
+- WebVPN 辅助页展示当前页面或右键链接的完整 URL，按需复制。用户自行登录官方 WebVPN，再粘贴到官方地址栏。不构造内部代理 URL。
+- WebVPN 右键链接菜单，以及只在匹配学术页面出现的 CARSI 菜单。
+- 详细说明、隐私、权限及主动 wutnet 刷新收纳在 **i**。
 
-示例中的 `.invalid` 域名故意不能通过校验，必须用学校授权文档提供的域名替换。
-CIDR 默认为空，不假设任何私网段属于校园网；填写规范网络前缀，拒绝主机位及 `/0`。
-保持 `mode: system-proxy` 和 `require_campus_rules: true`。
-`dns_expectations` 只用于检查，不会更改 DNS。
+| 方式 | 用途 |
+| --- | --- |
+| 校园网直连 | 已获授权的校内资源 |
+| [WebVPN](https://webvpn.whut.edu.cn/) | 经官方网页门户访问 Web 资源 |
+| [CARSI](https://carsi.whut.edu.cn/) | 学校与列出的学术平台进行联邦身份认证 |
+| [aTrust](https://vpn.whut.edu.cn/) | SSH、远程桌面及服务器运维的官方本机客户端 |
 
-基础 YAML 使用 `rule` 模式（或省略 mode），设置非零 `mixed-port` 或 HTTP `port`。
-启动要求 `allow-lan: false`、`bind-address: 127.0.0.1`，关闭 TUN 和内置 DNS 服务，
-省略控制器、自定义 listeners、tunnels、透明代理端口、authentication、全局
-`interface-name`、NTP 及 UI 字段。这些不支持的配置会被拒绝，不会被静默改写。
-可选 SOCKS 端口也必须可用。校园 DNS 需要由已有授权网络环境正确提供。
-同样拒绝 `ss-config`、`vmess-config`、`tuic-server` 和 `external-doh-server` 服务端选项。
+依据[最新官方指南](https://nic.whut.edu.cn/service_guides/network/202609/t20260904_1415666.html)及[目录维护规范](docs/RESOURCE_CATALOG.md)。官方列出不代表当前订阅、认证或某篇文献已获授权。
 
-如果绝对 PATH 目录中已有 `mihomo.exe`，可省略 `--mihomo`；也可显式指定可信 `.exe`。
-原生引擎校验仅接受未修改的 Trucli 生成文件，以隔离 provider 缓存；基础 YAML 请先 build。
-文件型 provider 更新后需重新生成；HTTP provider 刷新只写 Trucli 缓存。
-外部引擎校验可能访问配置中的 provider URL 并写入引擎数据目录；`status` 与 `doctor`
-不会运行引擎。为保护密钥，外部校验输出不会公开，失败时应在本地直接运行引擎排查。
-任何命令均支持 `--help`。`--home <目录>` 可隔离状态。编辑生成文件后需重新生成，
-因为启动会核对记录的 SHA-256。退出码 0 表示成功（包括明确标注的仅结构校验），
-1 表示操作或校验错误，2 表示命令语法错误。停止时发现后续代理修改会保留新设置、
-停止自己启动的子进程，并返回 1。
+## 可选 wutnet 状态
 
-## 路由、检测与安全
+不安装 Native Host 也能正常使用其他功能。独立 Windows x64 `trucli-native.exe` 校验确切扩展 origin，只接受大小受限的状态请求，以固定 `status -Json` 参数调用用户明确配置的可信脚本。每次查询须在 **i → 同意并刷新本机状态** 主动申请可选 nativeMessaging 权限；没有轮询。
 
-校园域名和 CIDR 的 `DIRECT` 规则在原 catch-all 规则之前，其余流量继续使用原代理组
-及规则。局域网访问遵循显式配置，不自动添加网段。Trucli 不创建 VPN 网关、路由、
-DNS 服务器或资源授权；仅在已有 OS VPN 路由及授权有效时才可能正确访问校园资源。
+查询可能网络探测、写本地日志或迁移配置。Trucli 不读取密码文件，不获取账号密码、Cookie、CSRF 或完整 IP。wutnet 的 `Online` 只证明互联网探测成功，校园信任仍为“未知”。本机组件缺失、拒绝权限或未知响应均降级为未知。详见[隐私说明](docs/PRIVACY.md)。
 
-进程和接口检测使用可配置的子串提示。校园路由证据要求匹配到处于 Up 状态的提示接口，
-其上存在覆盖指定校园 CIDR 的非默认路由。最多只能报告“可能建立连接”，不会声称
-已经认证。仅域名配置无法提供 CIDR 路由证据。路由观察上限为 4096 条。
-Fake-IP 重叠检查包含显式 IPv4/IPv6 池和启用 Fake-IP 时的默认 IPv4 池；重叠会阻止
-生成。`doctor --profile example --config <文件>` 可只读检查。
+## 限制
 
-诊断不修改网络，不上传数据。导出文件只包含计数、标志和跃点，不含任意配置值、
-个人路径、资源域名、地址、凭据或订阅令牌。分享前仍应自行检查：
+真实校园登录和 CARSI 认证为 **not_executed**，模拟测试不能替代。原生右键菜单视觉呈现、工具栏 activeTab 授权和真实 Chrome/Edge 本机配对仍需人工验收；自动化验证模拟事件下注册回调的行为。Native Host 未签名；解压路径变化可能改变扩展 ID。
 
-```powershell
-.\trucli.exe doctor --profile example --export .\trucli-report.json
-```
-
-启动会保存 WinINet LAN 代理快照，以挂起状态创建子进程并记录 PID、创建时间及执行
-路径，然后恢复运行；确认监听端口属于该进程后才设置代理。停止时仅在当前代理仍与
-Trucli 应用的状态完全一致或已经恢复时处理恢复，并在同一原生进程句柄上校验身份后
-终止自己启动的进程。其他应用或用户的后续修改优先。不会修改 WinHTTP、路由、DNS、
-防火墙或 aTrust 状态；没有 TUN 回退。
-
-本地运行快照可能包含私有 PAC URL，生成 YAML 可能保留原代理密钥。
-目录继承 Windows 账户目录权限，请保护它们，不要上传。相同用户恶意篡改以及第三方
-并发代理写入不在安全边界内，跨应用的读取、比较和写入不能原子化。
-中断启动或引擎意外退出后，在相同 `--home` 下运行 `stop`；恢复失败会保留状态便于重试。
-没有自动崩溃监护，也不保证完整网络回滚。在进程创建与身份记录之间发生硬崩溃可能
-留下挂起进程，需本地核验，不应按进程名批量终止。损坏的状态应保留排查。
+Gateway 不注入常驻脚本、不修改 DOM 或重定向普通网站，不接管代理、不启动 Mihomo、不自动登录、不收集遥测、凭据或浏览历史、不批量下载资源。
 
 ## 构建与验证
 
-需要 Rust stable、MSVC C++ 工具和 Windows SDK。打包另需 Python 3.11+。
+Node 24.22.1/pnpm 12.28.0、Rust stable、MSVC/Windows SDK、Python 3.11+：
 
-```powershell
+```text
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm audit
+pnpm run license-audit
+pnpm build
+pnpm exec playwright install chromium
+pnpm e2e
 cargo fmt --all -- --check
 cargo check --locked
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --locked
-cargo install cargo-audit --version 0.22.2 --locked
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
 cargo audit --deny warnings
 cargo build --release --locked --target x86_64-pc-windows-msvc
 python scripts/package.py
 ```
 
-测试涵盖配置/CIDR 错误、规则顺序和合并、Fake-IP 重叠、脱敏、所有帮助页面、错误码、
-初始化及模拟代理恢复。CI 不修改真实代理或路由。本地只读烟雾测试检查原生诊断和代理读取；
-真实代理修改及校园会话仍待手动验证。[CI 实际结果](https://github.com/styayur/trucli/actions/workflows/ci.yml)
-可在 Actions 查看。
+[CI](.github/workflows/ci.yml)、[CodeQL](.github/workflows/codeql.yml)及[发布流程](.github/workflows/release.yml)提供当前提交证据。参见[人工验收](docs/MANUAL_ACCEPTANCE.md)、[贡献指南](CONTRIBUTING.md)、[安全说明](SECURITY.md)。
 
-## 许可与来源
+## 许可
 
-Copyright (C) 2026 styayur。Trucli 使用 **AGPL-3.0-only**，不提供担保。
-参见 [LICENSE](LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.md) 和
-[完整依赖清单](DEPENDENCIES.json)。依据
-[应用许可政策](https://github.com/styayur/styayur/blob/main/LICENSE_POLICY.md)
-作出本项目选择，不影响其他仓库。第三方依赖保持原许可；独立安装的 Mihomo 与专有
-aTrust 不受 Trucli 许可证重新授权。LabVPN 仅用于架构参考，没有复制代码、素材或引入 fdu-connect。
+Copyright (C) 2026 styayur。**AGPL-3.0-only**，不提供担保。参见 [LICENSE](LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.md)、[Rust 清单](DEPENDENCIES.json)。构建导出前端锁定依赖清单及许可证文本随扩展分发；第三方依赖保留原许可。不分发学校客户端二进制或第三方资源内容。

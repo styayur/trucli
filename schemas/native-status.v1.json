@@ -1,0 +1,9 @@
+{
+  "$schema":"http://json-schema.org/draft-07/schema#","title":"Trucli Native Status v1",
+  "type":"object","additionalProperties":false,
+  "required":["schemaVersion","provider","state","trustedNetwork","observedAt","reasonCode"],
+  "properties":{
+    "schemaVersion":{"const":1},"provider":{"const":"wutnet"},"state":{"enum":["online","offline","unknown"]},
+    "trustedNetwork":{"type":["boolean","null"]},"observedAt":{"type":["string","null"]},"reasonCode":{"type":"string","pattern":"^[a-z_]{1,64}$"}
+  }
+}

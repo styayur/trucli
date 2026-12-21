@@ -1,0 +1,11 @@
+{
+  "$schema":"http://json-schema.org/draft-07/schema#","title":"Trucli Access Policy v1",
+  "type":"object","additionalProperties":false,
+  "required":["schemaVersion","campusDomains","administrationSchemes","official","sourceUrl"],
+  "properties":{
+    "schemaVersion":{"const":1},"campusDomains":{"const":["whut.edu.cn"]},"administrationSchemes":{"const":["ssh:","rdp:","sftp:"]},
+    "official":{"type":"object","additionalProperties":false,"required":["webvpn","carsi","atrust","help"],"properties":{
+      "webvpn":{"const":"https://webvpn.whut.edu.cn/"},"carsi":{"const":"https://carsi.whut.edu.cn/"},"atrust":{"const":"https://vpn.whut.edu.cn/"},"help":{"const":"https://nic.whut.edu.cn/jszc/202312/P020231227586319230495.pdf"}
+    }},"sourceUrl":{"const":"https://nic.whut.edu.cn/service_guides/network/202609/t20260904_1415666.html"}
+  }
+}

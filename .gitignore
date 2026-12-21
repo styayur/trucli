@@ -1,3 +1,8 @@
 /target/
 /dist/
 *.log
+/node_modules/
+/.output/
+/.wxt/
+/playwright-report/
+/test-results/
