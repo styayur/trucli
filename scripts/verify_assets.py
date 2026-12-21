@@ -22,7 +22,7 @@ for line in checksums:
     with zipfile.ZipFile(archive) as package:
         assert package.testzip() is None
         names = set(package.namelist())
-        assert {"LICENSE", "THIRD_PARTY_NOTICES.md", "docs/INSTALL.md", "docs/PRIVACY.md", "docs/MANUAL_ACCEPTANCE.md", "schemas/native-status.v1.json"} <= names
+        assert {"LICENSE", "THIRD_PARTY_NOTICES.md", "DEPENDENCIES.json", "README.md", "README_zh-CN.md", "CHANGELOG.md", "SECURITY.md", "docs/INSTALL.md", "docs/PRIVACY.md", "docs/MANUAL_ACCEPTANCE.md", "schemas/native-status.v1.json"} <= names
         assert not any(".." in Path(file).parts or Path(file).is_absolute() for file in names)
         assert not {"native-config.json", "cn.edu.whut.trucli.json", "trucli.exe"} & names
         assert any(file.startswith("dependency-licenses/") for file in names)

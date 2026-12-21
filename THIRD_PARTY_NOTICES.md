@@ -43,7 +43,7 @@ resolved package are committed in [DEPENDENCIES.json](DEPENDENCIES.json).
 Cargo.lock records registry checksums. This inventory includes target-specific and
 build/proc-macro dependencies, even when not linked into the Windows executable.
 `python scripts/package.py --inventory` regenerates it from `cargo metadata --locked`.
-CI checks for drift. The release archive includes each dependency's available
+CI checks for drift. The native archive includes each dependency's available
 LICENSE/COPYING/NOTICE texts under `dependency-licenses/<name>-<version>/`.
 These are upstream texts, not first-party AGPL grants.
 

@@ -60,14 +60,13 @@ def main():
     for name in ["install-native.ps1", "uninstall-native.ps1"]:
         shutil.copy2(ROOT / "scripts" / name, native / name)
     for stage in [extension, native]:
-        for name in ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "README_zh-CN.md", "CHANGELOG.md", "SECURITY.md"]:
+        for name in ["LICENSE", "THIRD_PARTY_NOTICES.md", "DEPENDENCIES.json", "README.md", "README_zh-CN.md", "CHANGELOG.md", "SECURITY.md"]:
             shutil.copy2(ROOT / name, stage / name)
         shutil.copytree(ROOT / "docs", stage / "docs")
         shutil.copytree(ROOT / "schemas", stage / "schemas")
     shutil.copy2(out / "FRONTEND_DEPENDENCIES.json", extension / "FRONTEND_DEPENDENCIES.json")
     shutil.copytree(out / "frontend-licenses", extension / "dependency-licenses")
     shutil.copytree(ROOT / "extension/catalog", extension / "catalog")
-    shutil.copy2(ROOT / "DEPENDENCIES.json", native / "DEPENDENCIES.json")
     for p in data["packages"]:
         if p["name"] == "trucli":
             continue
