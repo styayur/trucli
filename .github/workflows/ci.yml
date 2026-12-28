@@ -29,7 +29,7 @@ jobs:
       - name: Build native host with stable source paths
         shell: pwsh
         run: |
-          $env:RUSTFLAGS = "--remap-path-prefix=$env:GITHUB_WORKSPACE=/src/trucli --remap-path-prefix=$env:USERPROFILE=/build"
+          $env:RUSTFLAGS = "--remap-path-prefix=$env:GITHUB_WORKSPACE=/src/trucli --remap-path-prefix=$env:USERPROFILE=/build -C link-arg=/Brepro"
           cargo build --release --locked --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - run: python scripts/test_native_install.py
