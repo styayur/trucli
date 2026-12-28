@@ -37,39 +37,29 @@ jobs:
           retention-days: 14
   release:
     needs: [validate, codeql]
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24.22.1'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run license-audit
-      - run: pnpm build
-      - name: Install stable Rust
-        run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-msvc
-      - run: rustup default stable
-      - name: Verify tag and build Windows x64
-        shell: pwsh
-        run: |
-          $version = (cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
-          if ($env:GITHUB_REF_NAME -ne "v$version") { throw 'Must run from a matching immutable version tag' }
-          $env:RUSTFLAGS = "--remap-path-prefix=$env:GITHUB_WORKSPACE=/src/trucli --remap-path-prefix=$env:USERPROFILE=/build"
-          cargo build --release --locked --target x86_64-pc-windows-msvc
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - run: python scripts/package.py
-      - name: Verify archive contracts
-        run: python scripts/verify_assets.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: release-bundle
+          name: gateway-windows-verified
           path: dist
-          if-no-files-found: error
-          retention-days: 2
+      - name: Bind verified CI outputs to this run and tag
+        working-directory: dist
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          record = json.loads(Path("build.json").read_bytes())
+          assert record["source"] == os.environ["GITHUB_SHA"]
+          assert record["run"] == os.environ["GITHUB_RUN_ID"]
+          tag = "v" + record["version"]
+          assert os.environ["GITHUB_REF"] == "refs/tags/" + tag
+          files = {f"trucli-{tag}-{target}.zip" for target in ("chromium", "windows-x64-native")}
+          files.update(["build.json", "build.cdx.json"])
+          lines = Path("SHA256SUMS.txt").read_text().splitlines()
+          assert len(lines) == len(files)
+          assert set(lines) == {hashlib.sha256(Path(f).read_bytes()).hexdigest() + "  " + f for f in files}
+          PY
 
   publish:
     needs: release
@@ -80,7 +70,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-bundle
+          name: gateway-windows-verified
           path: dist
       - working-directory: dist
         run: sha256sum -c SHA256SUMS.txt
@@ -90,6 +80,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $assets = @("dist/trucli-$env:GITHUB_REF_NAME-chromium.zip", "dist/trucli-$env:GITHUB_REF_NAME-windows-x64-native.zip", "dist/SHA256SUMS.txt")
+          $assets = @("dist/trucli-$env:GITHUB_REF_NAME-chromium.zip", "dist/trucli-$env:GITHUB_REF_NAME-windows-x64-native.zip", "dist/build.json", "dist/build.cdx.json", "dist/SHA256SUMS.txt")
           gh release create $env:GITHUB_REF_NAME @assets --verify-tag --prerelease --title "Trucli $env:GITHUB_REF_NAME — Gateway" --notes-file dist/release-notes.md
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

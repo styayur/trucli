@@ -8,6 +8,8 @@ import sys
 import tomllib
 import zipfile
 
+from build_evidence import generate
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 
@@ -28,7 +30,10 @@ def archive(stage, destination):
     with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, strict_timestamps=False) as output:
         for file in sorted(stage.rglob("*")):
             if file.is_file():
-                output.write(file, file.relative_to(stage))
+                entry = zipfile.ZipInfo(file.relative_to(stage).as_posix())
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                output.writestr(entry, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 
 
 def main():
@@ -82,6 +87,7 @@ def main():
         destination = out / f"{stage.name}.zip"
         archive(stage, destination)
         assets.append(destination)
+    assets.extend(generate(out, VERSION))
     checksums = "".join(f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n" for asset in assets)
     (out / "SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
