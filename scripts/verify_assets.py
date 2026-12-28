@@ -3,6 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import os
+
+from build_evidence import digest as file_digest, inventory
 import tomllib
 import zipfile
 
@@ -11,7 +14,21 @@ VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
 DIRECTORY = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
 checksums = (DIRECTORY / "SHA256SUMS.txt").read_text().splitlines()
 expected = {f"trucli-v{VERSION}-chromium.zip", f"trucli-v{VERSION}-windows-x64-native.zip"}
-assert len(checksums) == 2
+archives = [DIRECTORY / name for name in sorted(expected)]
+evidence = {"build.cdx.json", "build.json"}
+# Preserve verification of already published two-file releases.
+if len(sys.argv) == 1 or any((DIRECTORY / name).exists() for name in evidence):
+    expected.update(evidence)
+    record = json.loads((DIRECTORY / "build.json").read_bytes())
+    assert record["version"] == VERSION
+    if len(sys.argv) == 1:
+        assert record["source"] == os.environ.get("GITHUB_SHA", record["source"])
+        assert record["inputs"] == {name: file_digest(ROOT / name) for name in ("Cargo.lock", "pnpm-lock.yaml")}
+    bom, subjects = inventory(archives, record["source"], VERSION)
+    assert bom == json.loads((DIRECTORY / "build.cdx.json").read_bytes())
+    assert subjects == record["subjects"]
+    assert file_digest(DIRECTORY / "build.cdx.json") == record["sbom_sha256"]
+assert len(checksums) == len(expected)
 seen = set()
 for line in checksums:
     digest, name = line.split("  ", 1)
@@ -19,6 +36,8 @@ for line in checksums:
     seen.add(name)
     archive = DIRECTORY / name
     assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
+    if name in evidence:
+        continue
     with zipfile.ZipFile(archive) as package:
         assert package.testzip() is None
         names = set(package.namelist())

@@ -16,6 +16,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install stable Rust
         run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: rustup default stable
@@ -24,7 +26,12 @@ jobs:
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test --locked
       - run: python scripts/package.py --check-inventory
-      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - name: Build native host with stable source paths
+        shell: pwsh
+        run: |
+          $env:RUSTFLAGS = "--remap-path-prefix=$env:GITHUB_WORKSPACE=/src/trucli --remap-path-prefix=$env:USERPROFILE=/build"
+          cargo build --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - run: python scripts/test_native_install.py
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -42,12 +49,18 @@ jobs:
           path: |
             dist/*.zip
             dist/SHA256SUMS.txt
+            dist/build.json
+            dist/build.cdx.json
+            dist/release-notes.md
+          if-no-files-found: error
           retention-days: 14
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo install cargo-audit --version 0.22.2 --locked
       - run: cargo audit --deny warnings

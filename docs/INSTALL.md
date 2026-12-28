@@ -39,3 +39,14 @@ Unsigned binaries may be subject to SmartScreen or enterprise policy. Respect th
 Use Node 24.22.1/pnpm 12.28.0; `pnpm install --frozen-lockfile && pnpm build` produces `.output/chrome-mv3`. Load that directory as unpacked. `pnpm dev` starts a local development server without opening an external browser; its `/extension/entrypoints/popup/index.html` localhost page is for visual inspection, not real extension API validation.
 
 Rust stable, MSVC C++ tools/Windows SDK and Python 3.11+ are required for Windows artifacts. In a Visual Studio developer environment, build with `cargo build --release --locked --target x86_64-pc-windows-msvc`. Run `pnpm run license-audit` and `python scripts/package.py` to produce both ZIPs, SHA256SUMS and release notes. The native ZIP excludes the proxy-capable legacy CLI; that CLI is separately built from retained source. Use the [legacy guide](LEGACY.md) only when deliberately choosing that historical product.
+
+## Checking builds after v0.2.0
+
+For new packages, verify every entry of `SHA256SUMS.txt` before extracting.
+Compare the commit in `build.json` with the release tag and the linked Actions
+run number (run ID). The record binds the two ZIPs, both lockfiles and the
+CycloneDX 1.6 build inventory to that checkout. The inventory includes build
+tools and dependencies for other targets. The record is unsigned. ZIP member
+order, dates, permissions and native source paths are normalized. Toolchain
+updates and generated application files can still change the bytes.
+The existing v0.2.0 download retains its two original checksums.
