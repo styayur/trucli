@@ -76,7 +76,7 @@ jobs:
           name: gateway-windows-verified
           path: dist
       - run: mv dist/release-notes.md "$RUNNER_TEMP/release-notes.md"
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: candidate
           directory: dist
@@ -102,7 +102,7 @@ jobs:
       - working-directory: dist
         run: sha256sum -c SHA256SUMS.txt
       - run: mv dist/release-notes.md "$RUNNER_TEMP/release-notes.md"
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: preflight
           directory: dist
@@ -119,7 +119,7 @@ jobs:
           $assets = @("dist/trucli-$env:GITHUB_REF_NAME-chromium.zip", "dist/trucli-$env:GITHUB_REF_NAME-windows-x64-native.zip", "dist/build.json", "dist/build.cdx.json", "dist/SHA256SUMS.txt")
           gh release create $env:GITHUB_REF_NAME @assets --verify-tag --prerelease --title "Trucli $env:GITHUB_REF_NAME — Gateway" --notes-file "$env:RUNNER_TEMP/release-notes.md"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: published
           directory: dist
