@@ -61,12 +61,39 @@ jobs:
           assert set(lines) == {hashlib.sha256(Path(f).read_bytes()).hexdigest() + "  " + f for f in files}
           PY
 
-  publish:
+  provenance:
     needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: gateway-windows-verified
+          path: dist
+      - run: mv dist/release-notes.md "$RUNNER_TEMP/release-notes.md"
+      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          phase: candidate
+          directory: dist
+          checksums: SHA256SUMS.txt
+          workflow: release.yml
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: dist/*
+          create-storage-record: false
+
+  publish:
+    needs: [release, provenance]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      attestations: read
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -74,6 +101,15 @@ jobs:
           path: dist
       - working-directory: dist
         run: sha256sum -c SHA256SUMS.txt
+      - run: mv dist/release-notes.md "$RUNNER_TEMP/release-notes.md"
+      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          phase: preflight
+          directory: dist
+          checksums: SHA256SUMS.txt
+          workflow: release.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Publish new prerelease (never overwrite)
         env:
           GH_REPO: ${{ github.repository }}
@@ -81,5 +117,13 @@ jobs:
         shell: pwsh
         run: |
           $assets = @("dist/trucli-$env:GITHUB_REF_NAME-chromium.zip", "dist/trucli-$env:GITHUB_REF_NAME-windows-x64-native.zip", "dist/build.json", "dist/build.cdx.json", "dist/SHA256SUMS.txt")
-          gh release create $env:GITHUB_REF_NAME @assets --verify-tag --prerelease --title "Trucli $env:GITHUB_REF_NAME — Gateway" --notes-file dist/release-notes.md
+          gh release create $env:GITHUB_REF_NAME @assets --verify-tag --prerelease --title "Trucli $env:GITHUB_REF_NAME — Gateway" --notes-file "$env:RUNNER_TEMP/release-notes.md"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          phase: published
+          directory: dist
+          checksums: SHA256SUMS.txt
+          workflow: release.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
