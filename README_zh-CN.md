@@ -1,8 +1,8 @@
 # Trucli — Gateway
 
-**v0.2.0 · Campus Access Coordinator · Chromium / Chrome / Edge**
+**[v0.2.0 预发布版](https://github.com/styayur/trucli/releases/tag/v0.2.0) · Chromium / Chrome / Edge**
 
-极简校园资源访问助手：识别页面、建议官方访问方式，由用户主动确认。访问建议不等于认证成功或已验证可达。
+在校园或学术资源页面打开 Trucli，查看建议的官方访问途径，再决定是否前往。仅凭这条建议无法判断登录是否成功，也无法确认资源是否可用。
 
 [English](README.md) · [发行历史](https://github.com/styayur/trucli/releases) · [架构](docs/ARCHITECTURE.md) · [更新记录](CHANGELOG.md)
 

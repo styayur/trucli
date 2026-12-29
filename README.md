@@ -1,8 +1,8 @@
 # Trucli — Gateway
 
-**v0.2.0 · Campus Access Coordinator · Chromium / Chrome / Edge**
+**[v0.2.0 prerelease](https://github.com/styayur/trucli/releases/tag/v0.2.0) · Chromium / Chrome / Edge**
 
-A quiet browser extension that identifies campus/academic resources and suggests an official access route. You confirm every action; a suggestion is not authentication or verified reachability.
+Open Trucli on a campus or academic resource page to see a suggested official access route. You decide whether to follow it. The suggestion alone cannot establish that you are signed in or that the resource is reachable.
 
 [简体中文](README_zh-CN.md) · [Releases](https://github.com/styayur/trucli/releases) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
 
