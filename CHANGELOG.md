@@ -2,7 +2,7 @@
 
 ## [0.2.0] - 2026-12-21
 
-Gateway architecture transition: Trucli is now a Chromium Campus Access Coordinator, distributed as a GitHub prerelease rather than a browser-store submission.
+Gateway is a Chromium extension for campus access. Download the [GitHub prerelease](https://github.com/styayur/trucli/releases/tag/v0.2.0) to load it in developer mode.
 
 - Add a 340px minimal Preact popup, information center and explicit access suggestions.
 - Add exact/dot-boundary academic resource recognition with versioned official-source JSON catalog/schema; merge duplicate Springer entries and retain distinct ProQuest/PQDT entrances.
@@ -12,7 +12,7 @@ Gateway architecture transition: Trucli is now a Chromium Campus Access Coordina
 - Retain the historical Rust CLI source and commands as Legacy, isolated from the extension/native host; preserve all historical releases/tags.
 - Add strict TypeScript, Vitest, built-extension Playwright flows, real-host synthetic Windows protocol tests, frontend license/security auditing, CodeQL and two-asset release packaging with SHA256SUMS.
 
-Limitations: unsigned native executable and unpacked developer-mode extension, no store submission or automatic updates. Real school login, CARSI authorization, native browser menu rendering, toolbar activeTab grants and live Chrome/Edge native-host pairing are **not_executed**. Recommendations are not verified access. No proxy takeover, Mihomo startup or credential collection in Gateway.
+Limitations: unsigned native executable and unpacked developer-mode extension, no store submission or automatic updates. Real school login, CARSI authorization, native browser menu rendering, toolbar activeTab grants and live Chrome/Edge native-host pairing were not tested for this release. A recommendation does not confirm access. No proxy takeover, Mihomo startup or credential collection in Gateway.
 
 ## [0.1.0-alpha.1] - 2026-10-24
 
@@ -28,5 +28,5 @@ First experimental Windows 10/11 x86-64 CLI release.
 Limitations: unsigned alpha executable; no TUN, login automation, authentication or
 reachability verification, automatic engine installation or crash watchdog.
 System-proxy mutation and real campus/aTrust sessions have not been manually
-verified. Detection reports evidence rather than confirmed connectivity. See
-README for unsupported base-config fields and recovery limitations.
+verified. Detection reports evidence rather than confirmed connectivity. See the [legacy CLI guide](https://github.com/styayur/trucli/blob/main/docs/LEGACY.md)
+for unsupported base-config fields and recovery limitations.
