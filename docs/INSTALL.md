@@ -12,20 +12,22 @@ These developer-mode packages work in Chrome and Edge; they are not signed store
 
 ## Optional native host — Windows x64
 
-Not needed for WebVPN or CARSI. No administrator privilege required.
+**Using wutnet v1.5.0 or v1.6.0? Skip this section.** The [v0.2.0 host](https://github.com/styayur/trucli/blob/v0.2.0/src/native.rs#L119) calls Windows PowerShell (`powershell.exe`). Both [v1.5.0](https://github.com/styayur/wutnet/blob/v1.5.0/whut-net.ps1#L1-L2) and [v1.6.0](https://github.com/styayur/wutnet/blob/v1.6.0/whut-net.ps1#L1-L2) require PowerShell 7.2+ Core (`pwsh.exe`). The host cannot run either script, even if you have both shells installed. The popup will show unknown status. You can use WebVPN and CARSI without the host.
+
+The registration steps below apply only if you have a trusted script compatible with Windows PowerShell and the [status contract](ARCHITECTURE.md#wutnet-evidence). They require no administrator privileges.
 
 1. Verify and extract `trucli-v0.2.0-windows-x64-native.zip` to a permanent, user-owned directory.
 2. Obtain each browser's exact 32-character extension ID from its extension page.
-3. Read and trust your separately installed `whut-net.ps1`. Trucli neither downloads nor modifies wutnet. The verified adapter contract is wutnet v1.5.0; other schemas degrade to unknown.
+3. Review the script before granting access. Trucli neither downloads nor modifies wutnet. The adapter interprets the v1.5.0 status format. Other responses may produce unknown status.
 4. From the extracted native directory in PowerShell:
 
 ```powershell
-.\install-native.ps1 -ExtensionId '<exact-extension-id>' -WutnetScript 'D:\Tools\Wutnet\whut-net.ps1'
+.\install-native.ps1 -ExtensionId '<exact-extension-id>' -WutnetScript '<absolute-path-to-compatible-script.ps1>'
 # If Chrome and Edge have different IDs, pass both in PowerShell:
-.\install-native.ps1 -ExtensionId @('<chrome-id>', '<edge-id>') -WutnetScript 'D:\Tools\Wutnet\whut-net.ps1'
+.\install-native.ps1 -ExtensionId @('<chrome-id>', '<edge-id>') -WutnetScript '<absolute-path-to-compatible-script.ps1>'
 ```
 
-Replace every placeholder. The installer refuses wildcard IDs, missing/non-PS1 paths and registrations owned by another installation. It writes `native-config.json` and `cn.edu.whut.trucli.json` beside the binary and registers only HKCU Chrome/Edge native messaging keys. The host checks exact origins independently. Keep the directory private and in place. Registration/configuration alone never runs the script.
+Replace every placeholder with your own extension ID or the absolute path to the compatible script. The installer refuses wildcard IDs, missing/non-PS1 paths and registrations owned by another installation. It writes `native-config.json` and `cn.edu.whut.trucli.json` beside the binary and registers only HKCU Chrome/Edge native messaging keys. The host checks exact origins independently. Keep the directory private and in place. Registration/configuration alone never runs the script.
 
 5. Open **i** in the popup, read the query disclosure, and click consent/refresh. Grant optional nativeMessaging only if desired. Every refresh may probe the network and cause local wutnet logging/config migration; there is no polling. No password files are read by Trucli.
 6. The real Internet-only `Online` response leaves campus trust unknown. Missing hosts, permission refusal, unknown schemas and errors are normal degraded states, not evidence of being off campus.
