@@ -8,18 +8,22 @@ Open Trucli on a campus or academic resource page to see a suggested official ac
 
 ## Start here
 
-Download `trucli-v0.2.0-chromium.zip` and `SHA256SUMS.txt` from the v0.2.0 GitHub prerelease. Verify with `Get-FileHash -Algorithm SHA256` and extract to a permanent directory. Enable developer mode at `chrome://extensions` or `edge://extensions`, choose **Load unpacked**, and select the directory containing `manifest.json`. Pin Trucli and open it on a resource page. No browser-store publication or automatic updates are configured.
+1. Download `trucli-v0.2.0-chromium.zip` and `SHA256SUMS.txt` from the v0.2.0 prerelease. In PowerShell, run `Get-FileHash .\trucli-v0.2.0-chromium.zip -Algorithm SHA256` in the download directory. Check that the entire hash matches the ZIP's entry in `SHA256SUMS.txt`.
+2. Extract the ZIP to a permanent directory. Enable developer mode at `chrome://extensions` or `edge://extensions`, choose **Load unpacked**, and select the directory containing `manifest.json`.
+3. Pin Trucli. Open the popup on a resource page and review the suggestion before choosing **智能访问** (Smart access).
+
+The extension is distributed outside browser stores. Install updates manually.
 
 [Installation/removal](docs/INSTALL.md) covers the optional Windows component and source builds. The [historical CLI](docs/LEGACY.md) remains source-compatible but is not the main product or included in the native archive. Historical releases and tags remain unchanged.
 
 ## Features
 
-- Exact/dot-boundary academic resource recognition from the official school catalog.
+- Trucli recognizes domains in the school catalog and their subdomains. A domain name appearing only in the URL path or query cannot trigger a match.
 - Direct-access advice only with positive campus-online evidence. Unknown location is never presumed off campus.
 - Official CARSI shortcuts; school portal fallback where no school shortcut exists. Unknown platforms are never declared CARSI-supported.
-- Complete current/link URL on a manual WebVPN helper. Copy it, log into official WebVPN yourself, then paste into its address bar. No invented internal gateway URLs.
-- WebVPN link context menu and CARSI page menu restricted to recognized hosts.
-- Details, privacy, permissions and opt-in wutnet refresh under **i**.
+- The WebVPN helper shows the full page or link address. Check for sensitive parameters before copying it. Sign in to the official WebVPN portal and paste it into the portal's address bar.
+- Right-click an HTTP or HTTPS link for WebVPN. The CARSI page menu appears only on matching academic sites.
+- Open **i** for resource details, privacy, permissions and manual status queries.
 
 | Access method | Purpose |
 | --- | --- |
@@ -32,13 +36,15 @@ The [latest official guide](https://nic.whut.edu.cn/service_guides/network/20260
 
 ## Optional wutnet status
 
-The extension works without a native host. Separately installed Windows x64 `trucli-native.exe` checks the exact extension origin and accepts only bounded status requests. It invokes a user-configured trusted script with fixed `status -Json` arguments. Every query requires **i → consent and refresh** and optional nativeMessaging permission; no polling.
+**Skip the native host if you use wutnet v1.5.0 or v1.6.0.** Both versions require PowerShell 7.2+ Core (`pwsh.exe`). Trucli v0.2.0 calls Windows PowerShell (`powershell.exe`), so it cannot run those scripts. Installing PowerShell 7 alongside Windows PowerShell leaves that choice unchanged. You can still use WebVPN and CARSI. See [installation and compatibility](docs/INSTALL.md#optional-native-host--windows-x64).
+
+The optional Windows x64 host checks the exact extension origin and accepts only bounded status requests. It passes fixed `status -Json` arguments to a trusted script you configure. Each query requires **i → 同意并刷新本机状态** (consent and refresh) and the optional `nativeMessaging` permission. Trucli never polls.
 
 wutnet may probe the network, log locally or migrate its configuration. Trucli does not read password files or receive credentials, cookies, CSRF or full IPs. wutnet's `Online` proves only an Internet probe; campus trust remains **unknown**. Missing components, declined permission and unrecognized responses degrade to unknown. See [privacy](docs/PRIVACY.md).
 
 ## Limits
 
-Real school login and CARSI authentication are **not_executed**; mocked tests cannot replace them. Native browser menu rendering, toolbar activeTab grants and live Chrome/Edge native pairing remain manual acceptance. Automatic tests exercise registered callback behavior with simulated events. The host is unsigned; unpacked extension IDs can change with directory location.
+We have not tested real campus sign-in or CARSI authentication. Automated tests simulate menu events. Menu appearance, toolbar `activeTab` grants and live Chrome/Edge pairing still need [manual checks](docs/MANUAL_ACCEPTANCE.md). The host is unsigned. Moving the unpacked extension can change its ID.
 
 No permanent content scripts, DOM edits, ordinary-site redirects, proxy takeover, Mihomo startup, automatic login, telemetry, credential/history collection or bulk resource downloads in Gateway.
 
