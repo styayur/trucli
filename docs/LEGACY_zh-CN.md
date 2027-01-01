@@ -23,21 +23,19 @@ Windows Mihomo 代理引擎；代理引擎源码位于 [`Meta` 分支](https://g
 准备自己的有效 Mihomo 配置。Trucli 不下载或打包这两个客户端。
 
 下载 [alpha 预发布包](https://github.com/styayur/trucli/releases/tag/v0.1.0-alpha.1)，
-使用 `Get-FileHash -Algorithm SHA256` 与同次发布的 `SHA256SUMS.txt` 核对后解压：
+将 `trucli-windows-x86_64.zip` 和 `SHA256SUMS.txt` 放在同一目录，在该目录打开 PowerShell。
+
+```powershell
+Get-FileHash .\trucli-windows-x86_64.zip -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+将完整摘要与校验表中 ZIP 文件对应的值比对。如不一致，请停止。核对无误后解压，在含 `trucli.exe` 的目录打开 PowerShell。
 
 ```powershell
 .\trucli.exe --version
 .\trucli.exe init
 notepad "$env:LOCALAPPDATA\Trucli\profiles\example.yaml"
-.\trucli.exe profile list
-.\trucli.exe profile validate example
-.\trucli.exe status --profile example
-.\trucli.exe doctor --profile example --config .\mihomo.yaml
-.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' config build --profile example --input .\mihomo.yaml
-# 将以下占位符替换为 build 实际输出的文件路径：
-.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' config validate --config '<generated.yaml>'
-.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' start --mode system-proxy --config '<generated.yaml>'
-.\trucli.exe stop
 ```
 
 示例中的 `.invalid` 域名故意不能通过校验，必须用学校授权文档提供的域名替换。
@@ -51,6 +49,20 @@ CIDR 默认为空，不假设任何私网段属于校园网；填写规范网络
 `interface-name`、NTP 及 UI 字段。这些不支持的配置会被拒绝，不会被静默改写。
 可选 SOCKS 端口也必须可用。校园 DNS 需要由已有授权网络环境正确提供。
 同样拒绝 `ss-config`、`vmess-config`、`tuic-server` 和 `external-doh-server` 服务端选项。
+
+保存修改后，回到 PowerShell 检查配置。
+
+```powershell
+.\trucli.exe profile list
+.\trucli.exe profile validate example
+.\trucli.exe status --profile example
+.\trucli.exe doctor --profile example --config .\mihomo.yaml
+.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' config build --profile example --input .\mihomo.yaml
+# 将以下占位符替换为 build 实际输出的文件路径：
+.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' config validate --config '<generated.yaml>'
+.\trucli.exe --mihomo 'C:\Tools\mihomo.exe' start --mode system-proxy --config '<generated.yaml>'
+.\trucli.exe stop
+```
 
 如果绝对 PATH 目录中已有 `mihomo.exe`，可省略 `--mihomo`；也可显式指定可信 `.exe`。
 原生引擎校验仅接受未修改的 Trucli 生成文件，以隔离 provider 缓存；基础 YAML 请先 build。

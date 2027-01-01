@@ -29,7 +29,17 @@ your own working Mihomo YAML. The engine source is on the
 release provenance before executing a download. Trucli downloads neither engine.
 
 Download the [alpha release](https://github.com/styayur/trucli/releases/tag/v0.1.0-alpha.1),
-verify `SHA256SUMS.txt` using `Get-FileHash`, and extract the archive. In PowerShell:
+including `trucli-windows-x86_64.zip` and `SHA256SUMS.txt`. In the download
+directory, run the following commands in PowerShell.
+
+```powershell
+Get-FileHash .\trucli-windows-x86_64.zip -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+Compare the full digest with the entry for the ZIP. If it differs, stop.
+After a match, extract the archive and open PowerShell in the folder that
+contains `trucli.exe`.
 
 ```powershell
 .\trucli.exe --version
